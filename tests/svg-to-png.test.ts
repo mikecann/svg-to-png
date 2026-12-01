@@ -63,6 +63,32 @@ describe('standalone CLI', () => {
     expect(existsSync(join(dir, 'bad.png'))).toBe(false);
   });
 
+  test('converts every file it is given and fails if any one fails', () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, 'a.svg'), svg(2048, 2048));
+    writeFileSync(join(dir, 'b.svg'), svg(2048, 2048));
+    const result = run(['a.svg', 'missing.svg', 'b.svg'], dir);
+    expect(result.exitCode).toBe(1);
+    expect(pngSize(join(dir, 'a.png'))).toEqual([2048, 2048]);
+    expect(pngSize(join(dir, 'b.png'))).toEqual([2048, 2048]);
+  }, 20000);
+
+  test('refuses a thin SVG that would scale to an enormous PNG', () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, 'rule.svg'), svg(1000, 2));
+    const result = run(['rule.svg'], dir);
+    expect(result.exitCode).toBe(1);
+    expect(result.stderr.toString()).toContain('too large');
+    expect(existsSync(join(dir, 'rule.png'))).toBe(false);
+  });
+
+  test('names the output without an upper-case .SVG extension', () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, 'LOGO.SVG'), svg(2048, 2048));
+    expect(run(['LOGO.SVG'], dir).exitCode).toBe(0);
+    expect(existsSync(join(dir, 'LOGO.png'))).toBe(true);
+  });
+
   test('replaces an existing PNG beside the SVG', () => {
     const dir = tempDir();
     writeFileSync(join(dir, 'logo.svg'), svg(2048, 2048));
