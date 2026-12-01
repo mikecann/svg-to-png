@@ -2,8 +2,10 @@
 
 This is a Bun and TypeScript CLI. `svg-to-png.ts` renders an SVG to a PNG
 beside the input, with the shortest dimension at least 2048px. It keeps larger
-SVGs at their natural size. The `svg-to-png` shell launcher supports macOS;
-`install.ps1` adds Windows command stubs and an Explorer context menu.
+SVGs at their natural size, refuses a PNG over 100 million pixels, and converts
+every file it is given (exit 1 if any fail). The `svg-to-png` shell launcher
+supports macOS; `install.ps1` adds Windows command stubs and an Explorer
+context menu.
 
 ## Development rules
 
@@ -35,7 +37,7 @@ SVGs at their natural size. The `svg-to-png` shell launcher supports macOS;
 ```sh
 bun install --frozen-lockfile
 bun test
-bash -n install.sh svg-to-png
+for f in install.sh svg-to-png; do bash -n "$f"; done
 ```
 
 ```powershell

@@ -12,7 +12,7 @@ Windows · macOS
 
 ## What it is
 
-Sometimes you just need a PNG of an SVG and you want it big enough to actually use. This renders the SVG so its shortest side is at least 2048px, and if it's already bigger than that it keeps its natural size.
+Sometimes you just need a PNG of an SVG and you want it big enough to actually use. This renders the SVG so its shortest side is at least 2048px, and if it's already bigger than that it keeps its natural size. If that would make a PNG over 100 million pixels (a very long, thin SVG), it stops with an error instead.
 
 The PNG lands right next to the SVG with the same name, so `logo.svg` becomes `logo.png`.
 
@@ -72,6 +72,9 @@ From a terminal:
 ```sh
 svg-to-png "path/to/logo.svg"
 ```
+
+You can pass several SVGs at once. Each is converted, and the exit code is 1 if
+any of them fail.
 
 On Windows, right-click any `.svg` file and choose **Mike's Tools > Render to
 PNG (2048px min)**. On Windows 11, click **Show more options** first.
